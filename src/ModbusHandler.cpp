@@ -119,15 +119,15 @@ void ModbusHandler::task() {
         if (sensor->readSensor(temp, hum, press, alt)) {
             usbSlave.Reg(HREG(TEMP_REG_ADDR), (uint16_t)(int16_t)(temp * 10));
             usbSlave.Reg(HREG(HUMIDITY_REG_ADDR), (uint16_t)(hum * 10));
-            // Adafruit_BME280::readPressure() returns hPa (~1013.25), which
-            // fits uint16_t directly (rounded). Altitude in m*10 (decimetres)
-            // also fits in a holding register.
-            usbSlave.Reg(HREG(PRESSURE_REG_ADDR), (uint16_t)(press + 0.5f));
+            // Adafruit_BME280::readPressure() returns Pa (~101325); scale to
+            // integer hPa (fits uint16_t) before casting. Altitude in m*10
+            // (decimetres) also fits in a holding register.
+            usbSlave.Reg(HREG(PRESSURE_REG_ADDR), (uint16_t)(press / 100.0f + 0.5f));
             usbSlave.Reg(HREG(ALTITUDE_REG_ADDR), (uint16_t)(int16_t)(alt * 10.0f));
 
             slave.Reg(HREG(TEMP_REG_ADDR), (uint16_t)(int16_t)(temp * 10));
             slave.Reg(HREG(HUMIDITY_REG_ADDR), (uint16_t)(hum * 10));
-            slave.Reg(HREG(PRESSURE_REG_ADDR), (uint16_t)(press + 0.5f));
+            slave.Reg(HREG(PRESSURE_REG_ADDR), (uint16_t)(press / 100.0f + 0.5f));
             slave.Reg(HREG(ALTITUDE_REG_ADDR), (uint16_t)(int16_t)(alt * 10.0f));
         }
         lastSensorRead = millis();
