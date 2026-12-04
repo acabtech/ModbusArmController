@@ -53,7 +53,8 @@ bool ModbusHandler::init() {
 
     // Ignore writes to sensor registers
     auto ignoreWrite = [](TRegister* reg, uint16_t val) -> uint16_t {
-        return instance->usbSlave.Reg(reg->address);
+        (void)reg;
+        return val; // Accept internal Reg() publishes; master writes overwritten next cycle.
     };
     usbSlave.onSet(HREG(TEMP_REG_ADDR), ignoreWrite, 1);
     usbSlave.onSet(HREG(HUMIDITY_REG_ADDR), ignoreWrite, 1);
@@ -96,7 +97,8 @@ bool ModbusHandler::init() {
 
     // Ignore writes to sensor registers
     auto ignoreWriteRS485 = [](TRegister* reg, uint16_t val) -> uint16_t {
-        return instance->slave.Reg(reg->address);
+        (void)reg;
+        return val; // Accept internal Reg() publishes; master writes overwritten next cycle.
     };
     slave.onSet(HREG(TEMP_REG_ADDR), ignoreWriteRS485, 1);
     slave.onSet(HREG(HUMIDITY_REG_ADDR), ignoreWriteRS485, 1);
